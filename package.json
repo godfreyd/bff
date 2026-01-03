@@ -1,0 +1,40 @@
+{
+	"name": "bff",
+	"version": "1.0.0",
+	"description": "Backend for Frontend (BFF) service",
+	"main": "dist/server.js",
+	"scripts": {
+		"dev": "NODE_ENV=development ts-node-dev --respawn src/server.ts",
+		"build": "rm -rf dist && tsc",
+		"start": "node dist/server.js",
+		"docker:up": "docker compose up --build",
+		"docker:down": "docker compose down --remove-orphans"
+	},
+	"keywords": [
+		"bff",
+		"backend for frontend"
+	],
+	"author": "YAY team",
+	"license": "ISC",
+	"engines": {
+		"node": "24.x"
+	},
+	"packageManager": "pnpm@10.23.0",
+	"dependencies": {
+		"@fastify/cors": "11.2.0",
+		"@fastify/rate-limit": "10.3.0",
+		"dotenv": "17.2.3",
+		"fastify": "^5.6.2",
+		"ioredis": "5.8.2",
+		"opossum": "9.0.0",
+		"prom-client": "^15.1.3",
+		"undici": "^7.16.0",
+		"zod": "4.2.1"
+	},
+	"devDependencies": {
+		"@types/node": "25.0.3",
+		"@types/opossum": "8.1.9",
+		"ts-node-dev": "2.0.0",
+		"typescript": "5.9.3"
+	}
+}

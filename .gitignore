@@ -1,0 +1,8 @@
+node_modules
+dist
+.env.production
+.env.local
+.env
+.pnpm-store
+pnpm-lock.yaml
+.DS_Store
