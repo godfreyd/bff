@@ -12,9 +12,11 @@
 
 In our case, it is for the mobile client.
 
-[Learn more about The Back-end for Front-end Pattern (BFF)](https://philcalcado.com/2015/09/18/the_back_end_for_front_end_pattern_bff.html)
+[Pattern: Backends For Frontends by Sam Newman](https://samnewman.io/patterns/architectural/bff/)
 
-[Learn more about BFF patterns](https://bff-patterns.com)
+[The Back-end for Front-end Pattern (BFF) by Phil Calcado](https://philcalcado.com/2015/09/18/the_back_end_for_front_end_pattern_bff.html)
+
+[bff-patterns.com](https://bff-patterns.com)
 
 ### Problems BFF solves:
 
