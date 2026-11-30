@@ -4,75 +4,72 @@
 
 ## What is BFF?
 
-**BFF (Backend For Frontend)** is not just another layer between client and server. It is a middle service that:
+**BFF (Backend For Frontend)** is an architectural pattern in which each client type gets its own dedicated backend service. It is not just another layer between client and server. A BFF:
 
-* adapts data for the client,
-* defines strategies for how data should work together,
-* prepares data for a new type of communication between client and backend.
+* adapts data to the needs of a specific client,
+* defines how data from several sources is combined,
+* gives the client an API designed around its use cases rather than around the internal services.
 
-In our case, it is for the mobile client.
+Further reading:
 
-[Pattern: Backends For Frontends by Sam Newman](https://samnewman.io/patterns/architectural/bff/)
+* [Pattern: Backends For Frontends by Sam Newman](https://samnewman.io/patterns/architectural/bff/)
+* [The Back-end for Front-end Pattern (BFF) by Phil Calcado](https://philcalcado.com/2015/09/18/the_back_end_for_front_end_pattern_bff.html)
+* [bff-patterns.com](https://bff-patterns.com)
 
-[The Back-end for Front-end Pattern (BFF) by Phil Calcado](https://philcalcado.com/2015/09/18/the_back_end_for_front_end_pattern_bff.html)
+### Problems BFF solves
 
-[bff-patterns.com](https://bff-patterns.com)
+1. **Over-fetching** – the client needs only `user_name` and `user_surname`, but the backend returns the full user model with roles, permissions and settings. Without a BFF, the client has to filter the data itself.
+2. **Under-fetching** – the client needs data from several endpoints. Without a BFF, it has to make several requests and merge the results itself.
 
-### Problems BFF solves:
+## Best Practices
 
-1. **Over-fetching** – when the frontend needs only `user_name` and `user_surname`, but the backend sends the full user model with roles, permissions, and settings. The frontend has to pick only the needed data.
-2. **Under-fetching** – when multiple endpoints are needed to get the correct data for the client. The frontend has to make several requests and merge data manually.
-
-## BFF Best Practices
-
-* **Stack:** TypeScript / JavaScript.
 * **Light service** — no business logic, only data adaptation.
-	- Shape (form) — this is BFF's zone
-	- Semantics / business meaning — this is taboo for BFF
+	- Shape (form) is the BFF's responsibility.
+	- Semantics (business meaning) is not.
 
-	BFF is allowed to change structure, not meaning.
-	If a transformation could be wrong, it doesn’t belong here.
+	A BFF may change the structure of data, not its meaning.
+	If a transformation could be wrong, it does not belong in the BFF.
 
-* **Caching** — use caching capabilities to improve response times for frequently requested data. Avoid long TTLs, as BFF is generally a stateless service.
-* **API contract** — single source of truth for the frontend.
-* **Do not proxy data directly**.
+* **Caching** — cache frequently requested data to improve response times. Keep TTLs short: a BFF should stay stateless.
+* **API contract** — the BFF's API is the single source of truth for its client.
+* **Do not proxy data as is** — every response should be mapped or normalized for the client.
 
-	**Good approach:**
-
-	```text
-	Desktop REST (Internal APIs)
-	↓
-	BFF Node.js, stateless (map OR normalize)
-	↓
-	Mobile REST
-	```
-
-	**Bad approach:**
+	**Good:**
 
 	```text
-	Desktop REST
+	Internal APIs
 	↓
-	BFF Node.js, stateless (without map OR normalize)
+	BFF, stateless (map OR normalize)
 	↓
-	Mobile REST
+	Client API
 	```
 
-* **Request tracing** with `reqId`.
-* **No direct DB access** — only through services.
-* **Minimum external dependencies** → fewer security risks.
-* **Retry policy:** no more than 2 retries. If BFF fails, use the real API endpoint as fallback.
-* **Monitor and Optimize:** regularly review workflow execution metrics to identify and resolve performance bottlenecks.
+	**Bad:**
+
+	```text
+	Internal APIs
+	↓
+	BFF, stateless (pass-through, no map OR normalize)
+	↓
+	Client API
+	```
+
+* **Request tracing** with a request ID (`reqId`).
+* **No direct database access** — only through upstream services.
+* **Minimal external dependencies** — fewer security risks.
+* **Retry policy** — no more than 2 retries. If the BFF fails, the client can fall back to the upstream API.
+* **Monitor and optimize** — regularly review latency and error metrics to find and fix bottlenecks.
 
 ## Antipatterns
 
-- ❌ WebSocket through BFF
-- ❌ Long Redis TTLs
+- ❌ WebSocket through the BFF
+- ❌ Long cache TTLs
 - ❌ JSON payloads larger than 50 KB
-- ❌ BFF without fan-out limits
+- ❌ Fan-out without limits
 - ❌ `await` inside a loop
-- ❌ BFF accessing the database
-- ❌ BFF containing business logic
-- ❌ BFF without timeouts
+- ❌ Database access from the BFF
+- ❌ Business logic in the BFF
+- ❌ Upstream calls without timeouts
 
 ## Quick Start
 
@@ -84,12 +81,12 @@ pnpm run docker:up
 pnpm run dev
 ```
 
-Testing endpoint:
+Test the endpoint:
 
 ```bash
 curl http://localhost:3000/mobile/v1/user/1/summary
 
-# OR call the function
+# Or call several users in a row
 call_users() {
   for i in {1..10}; do
     echo "Calling user $i"
@@ -102,8 +99,7 @@ call_users() {
 
 ## Logging
 
-BFF logs **only the important things**:
+The BFF logs **only what matters**:
 
-1. Checking responses from main API endpoints (transaction time).
-2. Request statistics: total count, latency, and other metrics.
-
+1. Upstream API responses and their latency.
+2. Request statistics: total count, latency and other metrics.
