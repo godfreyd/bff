@@ -75,28 +75,36 @@ Further reading:
 
 ## Quick Start
 
+**Tab 1 — run the service**
+
 ```bash
 pnpm install
-# Production mode
-pnpm run docker:up
-# Development mode
+
+# Development (reads .env.local)
 pnpm run dev
+
+# Or production in Docker (reads .env.production, starts Redis)
+pnpm run docker:up
 ```
 
-Test the endpoint:
+Create `.env.local` / `.env.production` from [.env.example](.env.example) first.
+
+**Tab 2 — watch logs and metrics**
+
+```bash
+# Logs (Docker)
+docker compose logs -f bff
+
+# Metrics, refreshed every 2 s
+watch -n 2 "curl -s http://localhost:3000/metrics | grep '^bff_http'"
+```
+
+Both run commands also print logs in Tab 1. `docker compose logs -f bff` shows only the BFF, without Redis.
+
+**Check the endpoint**
 
 ```bash
 curl http://localhost:3000/mobile/v1/user/1/summary
-
-# Or call several users in a row
-call_users() {
-  for i in {1..10}; do
-    echo "Calling user $i"
-    curl -s http://localhost:3000/mobile/v1/user/$i/summary
-    echo
-    sleep 0.5
-  done
-}
 ```
 
 ## Logging
