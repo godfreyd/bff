@@ -1,5 +1,7 @@
 # BFF Proxy Server
 
+> How this service is built: [ARCHITECTURE.md](ARCHITECTURE.md)
+
 ![BFF Architecture](docs/img/bff.png)
 
 ## What is BFF?
