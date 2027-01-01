@@ -1,5 +1,7 @@
 # BFF Proxy Server
 
+An example BFF for a mobile client, built with Fastify. It fetches a user's albums and posts from an upstream API and returns them as one compact response.
+
 > How this service is built: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ![BFF Architecture](docs/img/bff.png)
@@ -75,6 +77,15 @@ Further reading:
 
 ## Quick Start
 
+**Requirements:** Node.js 24, pnpm, and Docker for the production setup.
+
+**Create the env file first**
+
+[.env.example](.env.example) contains two sections. Copy only the one you need:
+
+* `# .env.local` section → `.env.local` (development)
+* `# .env.production` section → `.env.production` (Docker)
+
 **Tab 1 — run the service**
 
 ```bash
@@ -86,8 +97,6 @@ pnpm run dev
 # Or production in Docker (reads .env.production, starts Redis)
 pnpm run docker:up
 ```
-
-Create `.env.local` / `.env.production` from [.env.example](.env.example) first.
 
 **Tab 2 — watch logs and metrics**
 
@@ -109,7 +118,5 @@ curl http://localhost:3000/mobile/v1/user/1/summary
 
 ## Logging
 
-The BFF logs **only what matters**:
-
-1. Upstream API responses and their latency.
-2. Request statistics: total count, latency and other metrics.
+* **Logs** — incoming requests and their responses (Fastify's default logger), plus data mapping warnings.
+* **Metrics** (`/metrics`) — request counts and latency, upstream latency, errors and retries, cache and circuit breaker state. See [Observability & Metrics](src/observability/README.md).

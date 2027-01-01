@@ -14,7 +14,7 @@
 		"bff",
 		"backend for frontend"
 	],
-	"author": "YAY team",
+	"author": "Sergey Bocharov",
 	"license": "ISC",
 	"engines": {
 		"node": "24.x"
